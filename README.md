@@ -1,0 +1,69 @@
+# ContribPilot
+
+**Find open-source issues you can actually get merged — ranked by merge probability, not stars.**
+
+[![CI](https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+
+Most "good first issue" finders rank by repo stars. That sends you into mega-repos where 10 people are already fighting over the same issue and maintainers take weeks to reply.
+
+ContribPilot scores every issue by **can you actually land this PR?**
+
+| Signal | Why it matters |
+|---|---|
+| Unassigned | No one is already working on it |
+| ≤3 comments | Low competition, not a battleground |
+| Active in last 7 days | Maintainer is around to review you |
+| Repo 100–10k stars | Big enough to matter, small enough to get noticed |
+| Detailed description | You can start without 5 clarification rounds |
+| Beginner label | Maintainer *wants* a first-timer here |
+
+## Quick start (30 seconds, no token needed for demo)
+
+```bash
+pip install contribpilot   # or: pip install git+https://github.com/shivbu22/contribpilot
+python -m contribpilot find --demo
+```
+
+Real search:
+
+```bash
+export GITHUB_TOKEN=your_token   # optional, raises rate limits
+python -m contribpilot find --language python --limit 20 --format markdown
+python -m contribpilot claim https://github.com/owner/repo/issues/123 --note "working this weekend"
+python -m contribpilot claims
+```
+
+Sample output:
+
+```
+[100] Fix typo in quickstart example
+      https://github.com/example/awesome-tool/issues/12  (example/awesome-tool)
+```
+
+## Daily automation
+
+This repo ships a GitHub Action (`.github/workflows/daily-digest.yml`) that runs every morning, finds fresh issues for your languages, and opens/updates a **Daily Digest** issue in your own repo. Fork it, set your languages in the workflow, done — a fresh, ranked shortlist every day without opening 40 tabs.
+
+## Why not the other finders?
+
+They list issues. ContribPilot ranks by merge probability, explains *why* each issue scored what it did, tracks your claims so you never double-claim, and automates the daily hunt. Zero dependencies — pure Python stdlib.
+
+## Roadmap
+
+- [x] Merge-probability scoring + explanations
+- [x] Daily digest GitHub Action
+- [x] Claim tracker
+- [ ] Maintainer-response-time signal (needs repo-level API enrichment)
+- [ ] Competing-PR detection
+- [ ] `contribpilot prep <issue-url>` — fork/branch/CONTRIBUTING checklist for a chosen issue
+
+Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled `good first issue` in this repo are genuinely scoped for first-timers.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+If ContribPilot saved you time hunting for an issue, a star helps other beginners find it.
