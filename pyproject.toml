@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contribpilot"
+version = "0.1.0"
+description = "Find open-source issues you can actually get merged - ranked by merge probability, not stars"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Shivam Yadav"}]
+keywords = ["github", "open-source", "good-first-issue", "contributions", "developer-tools"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License"]
+
+[project.scripts]
+contribpilot = "contribpilot.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["contribpilot*"]
