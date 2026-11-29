@@ -22,12 +22,17 @@ def main(argv=None):
     f.add_argument("--demo", action="store_true", help="run on sample data, no network/token needed")
     c = sub.add_parser("claim"); c.add_argument("url"); c.add_argument("--note", default="")
     sub.add_parser("claims")
+    pp = sub.add_parser("prep", help="generate a start pack for an issue URL")
+    pp.add_argument("url"); pp.add_argument("--title", default="")
     a = p.parse_args(argv)
     if a.cmd == "find":
         issues = DEMO_ISSUES if a.demo else search_issues(a.language, a.label, a.limit)
         print(_fmt(rank(issues), a.format)); return 0
     if a.cmd == "claim":
         add_claim(a.url, a.note); print(f"Claim tracked: {a.url}"); return 0
+    if a.cmd == "prep":
+        from .prep import prep_pack
+        print(prep_pack(a.url, a.title)); return 0
     if a.cmd == "claims":
         claims = list_claims()
         print("No claims yet. Run: contribpilot find" if not claims else "\n".join(f"- {c['url']} {c.get('note','')}" for c in claims)); return 0
