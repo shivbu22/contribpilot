@@ -24,6 +24,10 @@ def main(argv=None):
     sub.add_parser("claims")
     pp = sub.add_parser("prep", help="generate a start pack for an issue URL")
     pp.add_argument("url"); pp.add_argument("--title", default="")
+    rv = sub.add_parser("repo-vet", help="score a repo's contributor-friendliness")
+    rv.add_argument("repo", help="owner/repo")
+    rv.add_argument("--fixture", help="offline JSON fixture {community, repo}")
+    rv.add_argument("--json", action="store_true", help="output machine-readable JSON")
     a = p.parse_args(argv)
     if a.cmd == "find":
         issues = DEMO_ISSUES if a.demo else search_issues(a.language, a.label, a.limit)
@@ -33,6 +37,12 @@ def main(argv=None):
     if a.cmd == "prep":
         from .prep import prep_pack
         print(prep_pack(a.url, a.title)); return 0
+    if a.cmd == "repo-vet":
+        from .repo_vet import vet_repo, load_fixture, format_report
+        data = load_fixture(a.fixture) if a.fixture else None
+        result = vet_repo(a.repo, data=data)
+        print(json.dumps(result.as_dict(), indent=2) if a.json else format_report(result))
+        return 0
     if a.cmd == "claims":
         claims = list_claims()
         print("No claims yet. Run: contribpilot find" if not claims else "\n".join(f"- {c['url']} {c.get('note','')}" for c in claims)); return 0
