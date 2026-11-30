@@ -58,6 +58,7 @@ They list issues. ContribPilot ranks by merge probability, explains *why* each i
 - [ ] Maintainer-response-time signal (needs repo-level API enrichment)
 - [ ] Competing-PR detection
 - [x] `contribpilot prep <issue-url>` — fork/branch/CONTRIBUTING checklist for a chosen issue
+- [x] `contribpilot repo-vet <owner/repo>` — contributor-friendliness score (CONTRIBUTING, code of conduct, templates, activity); `--fixture` for offline use
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled `good first issue` in this repo are genuinely scoped for first-timers.
 
