@@ -59,6 +59,9 @@ They list issues. ContribPilot ranks by merge probability, explains *why* each i
 - [ ] Competing-PR detection
 - [x] `contribpilot prep <issue-url>` — fork/branch/CONTRIBUTING checklist for a chosen issue
 - [x] `contribpilot repo-vet <owner/repo>` — contributor-friendliness score (CONTRIBUTING, code of conduct, templates, activity); `--fixture` for offline use
+- [x] `contribpilot pr-check --title ... --body ...` — validate a PR draft: Closes #N link, how-tested section, title ≤ 72 chars, sane body length, no WIP/TODO placeholders; exit 1 on failure
+- [x] `contribpilot changelog [path] [--since DATE] [--until DATE] [--output FILE]` — changelog from a local git log, grouped Features / Bug fixes / Documentation / Other by conventional-commit prefix
+- [x] `contribpilot badges <owner/repo> [--workflow FILE]` — README badge markdown for CI (first active workflow, preferring ci/test), license, and Python version from `requires-python`; `--fixture` for offline use
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled `good first issue` in this repo are genuinely scoped for first-timers.
 
