@@ -28,6 +28,23 @@ def main(argv=None):
     rv.add_argument("repo", help="owner/repo")
     rv.add_argument("--fixture", help="offline JSON fixture {community, repo}")
     rv.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    pc = sub.add_parser("pr-check", help="validate a PR title/body draft")
+    pc.add_argument("--title", default="", help="PR title (or --title-file)")
+    pc.add_argument("--title-file", help="file containing the PR title")
+    pc.add_argument("--body", default="", help="PR body (or --body-file)")
+    pc.add_argument("--body-file", help="file containing the PR body")
+    pc.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    ch = sub.add_parser("changelog", help="generate a changelog from a local git log")
+    ch.add_argument("path", nargs="?", default=".", help="repo path (default: .)")
+    ch.add_argument("--since", default=None, help="only commits on/after YYYY-MM-DD")
+    ch.add_argument("--until", default=None, help="only commits on/before YYYY-MM-DD")
+    ch.add_argument("--title", default="Changelog", help="changelog heading")
+    ch.add_argument("--output", help="write to FILE instead of stdout")
+    bd = sub.add_parser("badges", help="print README badge markdown (CI, license, python version)")
+    bd.add_argument("repo", help="owner/repo")
+    bd.add_argument("--workflow", help="force this workflow file for the CI badge")
+    bd.add_argument("--fixture", help="offline JSON fixture {repo, workflows, pyproject, setup_cfg}")
+    bd.add_argument("--json", action="store_true", help="output machine-readable JSON")
     a = p.parse_args(argv)
     if a.cmd == "find":
         issues = DEMO_ISSUES if a.demo else search_issues(a.language, a.label, a.limit)
@@ -41,6 +58,35 @@ def main(argv=None):
         from .repo_vet import vet_repo, load_fixture, format_report
         data = load_fixture(a.fixture) if a.fixture else None
         result = vet_repo(a.repo, data=data)
+        print(json.dumps(result.as_dict(), indent=2) if a.json else format_report(result))
+        return 0
+    if a.cmd == "pr-check":
+        from .pr_check import check_pr, load_text, format_report
+        title = load_text(a.title_file) if a.title_file else a.title
+        body = load_text(a.body_file) if a.body_file else a.body
+        result = check_pr(title, body)
+        print(json.dumps(result.as_dict(), indent=2) if a.json
+              else format_report(result, title))
+        return 0 if result.passed else 1
+    if a.cmd == "changelog":
+        from .changelog import build_changelog
+        try:
+            cl = build_changelog(a.path, since=a.since, until=a.until, title=a.title)
+        except RuntimeError as exc:
+            print(f"changelog: {exc}", file=sys.stderr)
+            return 1
+        text = cl.as_markdown()
+        if a.output:
+            with open(a.output, "w", encoding="utf-8") as f:
+                f.write(text)
+            print(f"Wrote {a.output} ({len(cl.commits)} commits)")
+        else:
+            print(text, end="")
+        return 0
+    if a.cmd == "badges":
+        from .badges import badges_for, load_fixture, format_report
+        data = load_fixture(a.fixture) if a.fixture else None
+        result = badges_for(a.repo, data=data, workflow=a.workflow)
         print(json.dumps(result.as_dict(), indent=2) if a.json else format_report(result))
         return 0
     if a.cmd == "claims":
