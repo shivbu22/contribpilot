@@ -62,6 +62,10 @@ They list issues. ContribPilot ranks by merge probability, explains *why* each i
 - [x] `contribpilot pr-check --title ... --body ...` — validate a PR draft: Closes #N link, how-tested section, title ≤ 72 chars, sane body length, no WIP/TODO placeholders; exit 1 on failure
 - [x] `contribpilot changelog [path] [--since DATE] [--until DATE] [--output FILE]` — changelog from a local git log, grouped Features / Bug fixes / Documentation / Other by conventional-commit prefix
 - [x] `contribpilot badges <owner/repo> [--workflow FILE]` — README badge markdown for CI (first active workflow, preferring ci/test), license, and Python version from `requires-python`; `--fixture` for offline use
+- [x] `contribpilot license-add <mit|apache-2.0> --holder NAME [--year YYYY] [--output FILE]` — full MIT or Apache-2.0 license text with holder/year filled (verbatim canonical texts, offline); refuses to overwrite an existing file unless `--force`
+- [x] `contribpilot triage <owner/repo#N|issue-url> [--file export.json]` — summarise an issue JSON export (labels, age, comments, assignees) and give a one-line "worth claiming?" verdict from the scoring rules; `--json` for machine-readable output
+- [x] `contribpilot streak [--file FILE]` — claim/contribution streak and totals from the claim tracker (current + longest consecutive-day streak, totals by status); new claims are date-stamped automatically; `--json` for machine-readable output
+- [x] `contribpilot awesome-entry <owner/repo> [--description TEXT] [--name NAME] [--category CAT]` — ready-to-paste awesome-list entry line (`- [Name](url) - Description.`) built from live repo data, checked against awesome house rules (single line, no leading A/An, ends with a period, ≤120 chars, no "awesome", doesn't repeat the name); auto-fixes the trailing period, `--fixture` for offline use
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled `good first issue` in this repo are genuinely scoped for first-timers.
 
