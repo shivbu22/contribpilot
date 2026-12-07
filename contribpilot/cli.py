@@ -45,6 +45,27 @@ def main(argv=None):
     bd.add_argument("--workflow", help="force this workflow file for the CI badge")
     bd.add_argument("--fixture", help="offline JSON fixture {repo, workflows, pyproject, setup_cfg}")
     bd.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    la = sub.add_parser("license-add", help="print a full MIT or Apache-2.0 license text with holder/year filled")
+    la.add_argument("license", help="mit or apache-2.0 (apache / apache2 also work)")
+    la.add_argument("--holder", default=None, help="copyright holder name (required)")
+    la.add_argument("--year", type=int, default=None, help="copyright year (default: current year)")
+    la.add_argument("--output", help="write to FILE instead of stdout (refuses to overwrite unless --force)")
+    la.add_argument("--force", action="store_true", help="overwrite an existing --output file")
+    la.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    tr = sub.add_parser("triage", help="summarise an issue and give a worth-claiming verdict")
+    tr.add_argument("ref", help="owner/repo#123 or https://github.com/owner/repo/issues/123")
+    tr.add_argument("--file", help="offline issue JSON export instead of a live fetch")
+    tr.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    st = sub.add_parser("streak", help="report claim/contribution streak and totals from the claim tracker")
+    st.add_argument("--file", help="read claims from this tracker file instead of the default")
+    st.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    ae = sub.add_parser("awesome-entry", help="print a ready-to-paste awesome-list entry line for a repo")
+    ae.add_argument("repo", help="owner/repo")
+    ae.add_argument("--description", help="override the repo description")
+    ae.add_argument("--name", help="display name (default: repo name)")
+    ae.add_argument("--category", help="suggested awesome-list section heading")
+    ae.add_argument("--fixture", help="offline JSON fixture {repo}")
+    ae.add_argument("--json", action="store_true", help="output machine-readable JSON")
     a = p.parse_args(argv)
     if a.cmd == "find":
         issues = DEMO_ISSUES if a.demo else search_issues(a.language, a.label, a.limit)
@@ -89,6 +110,69 @@ def main(argv=None):
         result = badges_for(a.repo, data=data, workflow=a.workflow)
         print(json.dumps(result.as_dict(), indent=2) if a.json else format_report(result))
         return 0
+    if a.cmd == "license-add":
+        from .license_add import (default_year, format_report, normalize_license,
+                                  render_license, write_license)
+        try:
+            if not a.holder:
+                raise ValueError("holder is required (e.g. --holder 'Shivam Yadav')")
+            canonical = normalize_license(a.license)
+            year = default_year() if a.year is None else a.year
+            text = render_license(canonical, a.holder, year)
+        except ValueError as exc:
+            print(f"license-add: {exc}", file=sys.stderr)
+            return 1
+        if a.output:
+            try:
+                info = write_license(a.output, canonical, a.holder, year, force=a.force)
+            except (ValueError, FileExistsError) as exc:
+                print(f"license-add: {exc}", file=sys.stderr)
+                return 1
+            if a.json:
+                print(json.dumps({**info, "text": text}, indent=2))
+            else:
+                print(f"Wrote {info['path']} ({canonical}, {a.holder.strip()}, {year})")
+            return 0
+        if a.json:
+            print(json.dumps({"license": canonical, "holder": a.holder.strip(),
+                              "year": year, "text": text}, indent=2))
+        else:
+            print(format_report(canonical, a.holder, year, text), end="")
+        return 0
+    if a.cmd == "triage":
+        from .triage import format_report, load_export, triage_issue
+        try:
+            data = load_export(a.file) if a.file else None
+            result = triage_issue(a.ref, data=data)
+        except (ValueError, RuntimeError, OSError) as exc:
+            print(f"triage: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(result.as_dict(), indent=2) if a.json
+              else format_report(result))
+        return 0
+    if a.cmd == "streak":
+        from .streak import build_report, format_report, load_claims
+        try:
+            claims = load_claims(a.file)
+        except (ValueError, OSError) as exc:
+            print(f"streak: {exc}", file=sys.stderr)
+            return 1
+        report = build_report(claims)
+        print(json.dumps(report.as_dict(), indent=2) if a.json
+              else format_report(report))
+        return 0
+    if a.cmd == "awesome-entry":
+        from .awesome_entry import build_entry, format_report, load_fixture
+        try:
+            data = load_fixture(a.fixture) if a.fixture else None
+            entry = build_entry(a.repo, data=data, description=a.description,
+                                name=a.name, category=a.category)
+        except (ValueError, RuntimeError, OSError) as exc:
+            print(f"awesome-entry: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(entry.as_dict(), indent=2) if a.json
+              else format_report(entry))
+        return 0 if entry.passed else 1
     if a.cmd == "claims":
         claims = list_claims()
         print("No claims yet. Run: contribpilot find" if not claims else "\n".join(f"- {c['url']} {c.get('note','')}" for c in claims)); return 0
