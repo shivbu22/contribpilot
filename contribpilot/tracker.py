@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json, os
+from datetime import date
 from pathlib import Path
 
 def _path() -> Path:
@@ -13,5 +14,7 @@ def add_claim(url: str, note: str = "") -> None:
     claims = list_claims()
     if any(c["url"] == url for c in claims):
         return
-    claims.append({"url": url, "note": note, "status": "claimed"})
+    # Date-stamped so `contribpilot streak` can count contribution days.
+    claims.append({"url": url, "note": note, "status": "claimed",
+                   "claimed_at": date.today().isoformat()})
     _path().write_text(json.dumps(claims, indent=2))
