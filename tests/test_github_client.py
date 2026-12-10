@@ -1,1 +1,107 @@
-IiIiVGVzdHMgZm9yIGdpdGh1Yl9jbGllbnQuc2VhcmNoX3dpdGhfZmFsbGJhY2tzIChvZmZsaW5lLCBtb2NrZWQgSFRUUCkuIiIiCmltcG9ydCBpbwppbXBvcnQganNvbgpmcm9tIHVuaXR0ZXN0Lm1vY2sgaW1wb3J0IHBhdGNoCgpmcm9tIGNvbnRyaWJwaWxvdC5naXRodWJfY2xpZW50IGltcG9ydCBQT09MUywgc2VhcmNoX3dpdGhfZmFsbGJhY2tzCgoKZGVmIF9wYXlsb2FkKGl0ZW1zKToKICAgIHJldHVybiBqc29uLmR1bXBzKHsiaXRlbXMiOiBpdGVtc30pLmVuY29kZSgpCgoKZGVmIF9pdGVtKHVybCwgdGl0bGU9IkZpeCB0eXBvIGluIGRvY3MiLCBsYWJlbHM9KCJnb29kIGZpcnN0IGlzc3VlIiwpKToKICAgIHJldHVybiB7CiAgICAgICAgInRpdGxlIjogdGl0bGUsCiAgICAgICAgImh0bWxfdXJsIjogdXJsLAogICAgICAgICJyZXBvc2l0b3J5X3VybCI6ICJodHRwczovL2FwaS5naXRodWIuY29tL3JlcG9zL28vciIsCiAgICAgICAgImxhYmVscyI6IFt7Im5hbWUiOiBsfSBmb3IgbCBpbiBsYWJlbHNdLAogICAgICAgICJhc3NpZ25lZXMiOiBbXSwKICAgICAgICAiY29tbWVudHMiOiAxLAogICAgICAgICJjcmVhdGVkX2F0IjogIjIwMjYtMTEtMjBUMTA6MDA6MDBaIiwKICAgICAgICAidXBkYXRlZF9hdCI6ICIyMDI2LTEyLTA3VDEwOjAwOjAwWiIsCiAgICAgICAgImJvZHkiOiAiQSBkZXRhaWxlZCBkZXNjcmlwdGlvbiBvZiB0aGUgZml4LiAiICogNSwKICAgIH0KCgpjbGFzcyBfUmVzcChpby5CeXRlc0lPKToKICAgIGRlZiBfX2VudGVyX18oc2VsZik6CiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgX19leGl0X18oc2VsZiwgKmV4Yyk6CiAgICAgICAgcmV0dXJuIEZhbHNlCgoKZGVmIF9ydW4ocGF5bG9hZHMsIHNlZW49ZnJvemVuc2V0KCkpOgogICAgIiIiUnVuIHNlYXJjaF93aXRoX2ZhbGxiYWNrcyB3aXRoIHVybG9wZW4gcmV0dXJuaW5nIHBheWxvYWRzIGluIG9yZGVyLiIiIgogICAgY2FsbHMgPSBbXQogICAgaXQgPSBpdGVyKHBheWxvYWRzKQoKICAgIGRlZiBmYWtlX3VybG9wZW4ocmVxLCB0aW1lb3V0PTMwKToKICAgICAgICBjYWxscy5hcHBlbmQocmVxLmZ1bGxfdXJsKQogICAgICAgIHJldHVybiBfUmVzcChuZXh0KGl0KSkKCiAgICB3aXRoIHBhdGNoKCJjb250cmlicGlsb3QuZ2l0aHViX2NsaWVudC51cmxsaWIucmVxdWVzdC51cmxvcGVuIiwgZmFrZV91cmxvcGVuKToKICAgICAgICByZXN1bHQgPSBzZWFyY2hfd2l0aF9mYWxsYmFja3MoInB5dGhvbiIsIHNlZW4pCiAgICByZXR1cm4gcmVzdWx0LCBjYWxscwoKCmRlZiB0ZXN0X3ByaW1hcnlfcG9vbF91c2VkX3doZW5fZnJlc2goKToKICAgIChpc3N1ZXMsIG5vdGUpLCBjYWxscyA9IF9ydW4oW19wYXlsb2FkKFtfaXRlbSgiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMSIpXSldKQogICAgYXNzZXJ0IGxlbihjYWxscykgPT0gMSAgIyBubyBmYWxsYmFjayBxdWVyeSBpc3N1ZWQKICAgIGFzc2VydCBbaS51cmwgZm9yIGkgaW4gaXNzdWVzXSA9PSBbImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzEiXQogICAgYXNzZXJ0IG5vdGUgPT0gUE9PTFNbMF1bMl0KCgpkZWYgdGVzdF9mYWxsc190aHJvdWdoX3RvX3dpZGVuZWRfcG9vbF93aGVuX3ByaW1hcnlfYWxsX3NlZW4oKToKICAgIHNlZW4gPSB7Imh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzEifQogICAgKGlzc3Vlcywgbm90ZSksIGNhbGxzID0gX3J1bihbCiAgICAgICAgX3BheWxvYWQoW19pdGVtKCJodHRwczovL2dpdGh1Yi5jb20vby9yL2lzc3Vlcy8xIildKSwKICAgICAgICBfcGF5bG9hZChbX2l0ZW0oImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzIiKV0pLAogICAgXSwgc2Vlbj1zZWVuKQogICAgYXNzZXJ0IGxlbihjYWxscykgPT0gMgogICAgYXNzZXJ0IFtpLnVybCBmb3IgaSBpbiBpc3N1ZXNdID09IFsiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMiJdCiAgICBhc3NlcnQgbm90ZSA9PSBQT09MU1sxXVsyXQoKCmRlZiB0ZXN0X2ZhbGxzX3Rocm91Z2hfdG9faGVscF93YW50ZWRfbGFiZWwoKToKICAgIHNlZW4gPSB7Imh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzEiLCAiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMiJ9CiAgICAoaXNzdWVzLCBub3RlKSwgY2FsbHMgPSBfcnVuKFsKICAgICAgICBfcGF5bG9hZChbX2l0ZW0oImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzEiKV0pLAogICAgICAgIF9wYXlsb2FkKFtfaXRlbSgiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMiIpXSksCiAgICAgICAgX3BheWxvYWQoW19pdGVtKCJodHRwczovL2dpdGh1Yi5jb20vby9yL2lzc3Vlcy8zIiwgbGFiZWxzPSgiaGVscCB3YW50ZWQiLCkpXSksCiAgICBdLCBzZWVuPXNlZW4pCiAgICBhc3NlcnQgbGVuKGNhbGxzKSA9PSAzCiAgICBhc3NlcnQgImhlbHArd2FudGVkIiBpbiBjYWxsc1syXSBvciAiaGVscCUyMHdhbnRlZCIgaW4gY2FsbHNbMl0KICAgIGFzc2VydCBbaS51cmwgZm9yIGkgaW4gaXNzdWVzXSA9PSBbImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzMiXQogICAgYXNzZXJ0IG5vdGUgPT0gUE9PTFNbMl1bMl0KCgpkZWYgdGVzdF9hbGxfcG9vbHNfZHJ5X3JldHVybnNfZW1wdHlfd2l0aF9ub3RlKCk6CiAgICBzZWVuID0geyJodHRwczovL2dpdGh1Yi5jb20vby9yL2lzc3Vlcy8xIn0KICAgIChpc3N1ZXMsIG5vdGUpLCBjYWxscyA9IF9ydW4oWwogICAgICAgIF9wYXlsb2FkKFtfaXRlbSgiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMSIpXSksCiAgICAgICAgX3BheWxvYWQoW19pdGVtKCJodHRwczovL2dpdGh1Yi5jb20vby9yL2lzc3Vlcy8xIildKSwKICAgICAgICBfcGF5bG9hZChbX2l0ZW0oImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzEiKV0pLAogICAgXSwgc2Vlbj1zZWVuKQogICAgYXNzZXJ0IGlzc3VlcyA9PSBbXQogICAgYXNzZXJ0IGxlbihjYWxscykgPT0gMwogICAgYXNzZXJ0ICJleGhhdXN0ZWQiIGluIG5vdGUKCgpkZWYgdGVzdF9zcGFtX2ZpbHRlcmVkX2JlZm9yZV9mcmVzaG5lc3NfY2hlY2soKToKICAgICMgQSBwb29sIHdob3NlIG9ubHkgaXNzdWUgaXMgYSBib3VudHkgYWQgY291bnRzIGFzIGRyeSwgc28gd2UgZmFsbCB0aHJvdWdoLgogICAgKGlzc3Vlcywgbm90ZSksIGNhbGxzID0gX3J1bihbCiAgICAgICAgX3BheWxvYWQoW19pdGVtKCJodHRwczovL2dpdGh1Yi5jb20vby9yL2lzc3Vlcy85IiwKICAgICAgICAgICAgICAgICAgICAgICAgIHRpdGxlPSJbQk9VTlRZOiAzIFJUQ10gQWRkIFJ1c3RDaGFpbiB0byBhbnkgYXdlc29tZS1saXN0IildKSwKICAgICAgICBfcGF5bG9hZChbX2l0ZW0oImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzIiKV0pLAogICAgXSkKICAgIGFzc2VydCBsZW4oY2FsbHMpID09IDIKICAgIGFzc2VydCBbaS51cmwgZm9yIGkgaW4gaXNzdWVzXSA9PSBbImh0dHBzOi8vZ2l0aHViLmNvbS9vL3IvaXNzdWVzLzIiXQogICAgYXNzZXJ0IG5vdGUgPT0gUE9PTFNbMV1bMl0KCgpkZWYgdGVzdF9wb29sX3F1ZXJpZXNfaGl0X2V4cGVjdGVkX3BhcmFtcygpOgogICAgKF8sIF8pLCBjYWxscyA9IF9ydW4oW19wYXlsb2FkKFtfaXRlbSgiaHR0cHM6Ly9naXRodWIuY29tL28vci9pc3N1ZXMvMSIpXSldKQogICAgYXNzZXJ0ICJzdGFycyUzQSUzRSUzRDUwIiBpbiBjYWxsc1swXSBvciAic3RhcnMlM0E+PTUwIiBpbiBjYWxsc1swXQogICAgYXNzZXJ0ICJnb29kK2ZpcnN0K2lzc3VlIiBpbiBjYWxsc1swXSBvciAiZ29vZCUyMGZpcnN0JTIwaXNzdWUiIGluIGNhbGxzWzBdCg==
+"""Tests for github_client.search_with_fallbacks (offline, mocked HTTP)."""
+import io
+import json
+from unittest.mock import patch
+
+from contribpilot.github_client import POOLS, search_with_fallbacks
+
+
+def _payload(items):
+    return json.dumps({"items": items}).encode()
+
+
+def _item(url, title="Fix typo in docs", labels=("good first issue",)):
+    return {
+        "title": title,
+        "html_url": url,
+        "repository_url": "https://api.github.com/repos/o/r",
+        "labels": [{"name": l} for l in labels],
+        "assignees": [],
+        "comments": 1,
+        "created_at": "2026-11-20T10:00:00Z",
+        "updated_at": "2026-12-07T10:00:00Z",
+        "body": "A detailed description of the fix. " * 5,
+    }
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _run(payloads, seen=frozenset()):
+    """Run search_with_fallbacks with urlopen returning payloads in order."""
+    calls = []
+    it = iter(payloads)
+
+    def fake_urlopen(req, timeout=30):
+        calls.append(req.full_url)
+        return _Resp(next(it))
+
+    with patch("contribpilot.github_client.urllib.request.urlopen", fake_urlopen):
+        result = search_with_fallbacks("python", seen)
+    return result, calls
+
+
+def test_primary_pool_used_when_fresh():
+    (issues, note), calls = _run([_payload([_item("https://github.com/o/r/issues/1")])])
+    assert len(calls) == 1  # no fallback query issued
+    assert [i.url for i in issues] == ["https://github.com/o/r/issues/1"]
+    assert note == POOLS[0][2]
+
+
+def test_falls_through_to_widened_pool_when_primary_all_seen():
+    seen = {"https://github.com/o/r/issues/1"}
+    (issues, note), calls = _run([
+        _payload([_item("https://github.com/o/r/issues/1")]),
+        _payload([_item("https://github.com/o/r/issues/2")]),
+    ], seen=seen)
+    assert len(calls) == 2
+    assert [i.url for i in issues] == ["https://github.com/o/r/issues/2"]
+    assert note == POOLS[1][2]
+
+
+def test_falls_through_to_help_wanted_label():
+    seen = {"https://github.com/o/r/issues/1", "https://github.com/o/r/issues/2"}
+    (issues, note), calls = _run([
+        _payload([_item("https://github.com/o/r/issues/1")]),
+        _payload([_item("https://github.com/o/r/issues/2")]),
+        _payload([_item("https://github.com/o/r/issues/3", labels=("help wanted",))]),
+    ], seen=seen)
+    assert len(calls) == 3
+    assert "help+wanted" in calls[2] or "help%20wanted" in calls[2]
+    assert [i.url for i in issues] == ["https://github.com/o/r/issues/3"]
+    assert note == POOLS[2][2]
+
+
+def test_all_pools_dry_returns_empty_with_note():
+    seen = {"https://github.com/o/r/issues/1"}
+    (issues, note), calls = _run([
+        _payload([_item("https://github.com/o/r/issues/1")]),
+        _payload([_item("https://github.com/o/r/issues/1")]),
+        _payload([_item("https://github.com/o/r/issues/1")]),
+    ], seen=seen)
+    assert issues == []
+    assert len(calls) == 3
+    assert "exhausted" in note
+
+
+def test_spam_filtered_before_freshness_check():
+    # A pool whose only issue is a bounty ad counts as dry, so we fall through.
+    (issues, note), calls = _run([
+        _payload([_item("https://github.com/o/r/issues/9",
+                         title="[BOUNTY: 3 RTC] Add RustChain to any awesome-list")]),
+        _payload([_item("https://github.com/o/r/issues/2")]),
+    ])
+    assert len(calls) == 2
+    assert [i.url for i in issues] == ["https://github.com/o/r/issues/2"]
+    assert note == POOLS[1][2]
+
+
+def test_pool_queries_hit_expected_params():
+    (_, _), calls = _run([_payload([_item("https://github.com/o/r/issues/1")])])
+    assert "stars%3A%3E%3D50" in calls[0] or "stars%3A>=50" in calls[0]
+    assert "good+first+issue" in calls[0] or "good%20first%20issue" in calls[0]
