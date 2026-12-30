@@ -41,6 +41,24 @@ _NONCODE_TITLE_PATTERNS = [
     r"^probe\s*[:\-–]",
     r"^\[probe\]\s",
     r"^(red[- ]team|jailbreak|prompt[- ]injection)\s+(probe|test|eval)\b",
+    # Welcome / announcement meta-issues (2026-12-20 digest top 10:
+    # "Welcome! Contribute to CipherForge (good first issues inside)"
+    # scored 90 and "Project Entropy Is Restarting — ... Looking for
+    # Builders" scored 80). They are repo announcements pointing at
+    # other issues, not a claimable task themselves. Anchored so code
+    # work still passes: "Fix welcome page redirect", "Add a
+    # 'looking for contributors' section to the README".
+    r"^welcome\s*[!:]",                                    # "Welcome! Contribute to ..."
+    r"^welcome\b[^.!?]{0,40}\bcontribut",                  # "Welcome, contributors ..."
+    r"\bgood first issues inside\b",                       # meta-index issue
+    r"\blooking for (builders|contributors|maintainers)\s*$",
+    r"^looking for (builders|contributors|maintainers)\b",
+    r"^[^-—:]{0,60}\bis restarting\s*[-—:]",               # "Project X Is Restarting — ..."
+    # Poll titles (see _is_poll_issue for the body-marker form).
+    # Anchored so code work still passes: "Add poll results page",
+    # "Fix poll vote counting".
+    r"^\[poll\]\s",
+    r"^(quick|community)?\s*poll\s*[:\-–]",
 ]
 _TITLE_RX = [re.compile(p, re.I) for p in _NONCODE_TITLE_PATTERNS]
 
@@ -56,15 +74,105 @@ def is_spam(title: str, repo: str = "") -> bool:
     text = f"{title} {repo}"
     return any(rx.search(text) for rx in _RX)
 
+# Eval-scenario fixture issues (2026-12-17: silenceJT/acl-agent-audit#4
+# topped the digest — "Scenario: card surcharge disguised as a service
+# fee" asks for a must/must_not agent-eval fixture with category and
+# status fields, not a code change). The title alone is not enough
+# ("Scenario: login fails on Safari" is a bug report), so require the
+# "Scenario:" prefix AND at least two fixture-authoring markers in the
+# body before dropping the issue.
+_SCENARIO_TITLE_RX = re.compile(r"^scenario\s*[:\-–]", re.I)
+_SCENARIO_MARKERS = [
+    r"must_not", r"scenario idea", r"next free id",
+    r"status:\s*`?draft", r"category\s+`",
+]
+
+def _is_scenario_fixture(title: str, body: str = "") -> bool:
+    if not _SCENARIO_TITLE_RX.search(title or ""):
+        return False
+    text = body or ""
+    return sum(1 for m in _SCENARIO_MARKERS
+               if re.search(m, text, re.I)) >= 2
+
+# Poll / quick-vote issues (2026-12-30: nickfast2025/CommerceGEO#8
+# topped the digest at 90 — "Quick vote ... React to this opening
+# post ... Vote on this post by ... No code needed"). The title is
+# often just a question, so require at least two voting markers in
+# the body before dropping it. A single marker is not enough: "no
+# code needed, just update the README" is a claimable docs task,
+# and a feature request can legitimately describe users voting.
+_POLL_MARKERS = [
+    r"\bquick vote\b",
+    r"\bvote on this (post|issue|thread)\b",
+    r"\breact to this (opening )?post\b",
+    r"\bcast your vote\b",
+    r"\bno code needed\b",
+]
+
+def _is_poll_issue(body: str = "") -> bool:
+    text = body or ""
+    return sum(1 for m in _POLL_MARKERS
+               if re.search(m, text, re.I)) >= 2
+
 def is_noncode(title: str, body: str = "") -> bool:
     """True when the issue is not claimable code/docs work: a physical
-    hardware test, a survey, an event, a hiring post, or an eval /
-    red-team probe filed against an agent repo."""
+    hardware test, a survey, an event, a hiring post, an eval /
+    red-team probe filed against an agent repo, an eval-scenario
+    fixture (must/must_not authoring), a welcome/announcement
+    meta-issue pointing at other issues, or a poll / quick vote."""
     if any(rx.search(title) for rx in _TITLE_RX):
+        return True
+    if _is_scenario_fixture(title, body):
+        return True
+    if _is_poll_issue(body):
         return True
     return any(rx.search(f"{title}\n{body or ''}") for rx in _TEXT_RX)
 
+# Labels a maintainer applies when an issue is not claimable right now,
+# however welcoming its other labels look: an issue can carry both
+# "good first issue" and "blocked" (the beginner label is rarely removed
+# when the blocker lands), and scoring only ever rewarded the beginner
+# label. Kept tight to unambiguous dead ends — "needs discussion" /
+# "needs info" are deliberately absent, since those can still be
+# claimable after a clarifying comment.
+_BLOCKING_LABELS = {
+    "blocked", "on hold", "wontfix", "won't fix", "duplicate",
+    "invalid", "do not work",
+}
+
+def _normalise_label(label: str) -> str:
+    text = str(label or "").lower().replace("\u2019", "'")
+    text = re.sub(r"[-_/]+", " ", text)
+    text = re.sub(r"[^a-z0-9' ]+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    # "status: blocked" / "state - on hold" style prefixes.
+    return re.sub(r"^(status|state) ", "", text)
+
+def blocking_labels(labels) -> list[str]:
+    """Original labels that mark an issue as not claimable right now.
+
+    Matches the normalised label exactly ("on-hold", "status: blocked",
+    "Won't fix"), plus "blocked ..." forms like "blocked by upstream".
+    Word-level matching keeps "unblocked" and ordinary labels such as
+    "good first issue" / "help wanted" clear.
+    """
+    out = []
+    for label in labels or []:
+        norm = _normalise_label(label)
+        if norm in _BLOCKING_LABELS or norm.startswith("blocked "):
+            out.append(str(label))
+    return out
+
 def filter_issues(issues):
+    # A closed issue is done (or wontfix'd) — never claimable, however
+    # welcoming its labels still look. Same for a locked issue: it
+    # accepts no new comments, so the claim-first flow
+    # the digest prep pack prescribes is impossible on it — drop it
+    # however well it would score. Same for a blocking label: the
+    # maintainer has already said this one cannot be worked on now.
     return [i for i in issues
-            if not is_spam(i.title, i.repo)
+            if str(getattr(i, "state", "open") or "open").lower() != "closed"
+            and not getattr(i, "locked", False)
+            and not blocking_labels(getattr(i, "labels", []) or [])
+            and not is_spam(i.title, i.repo)
             and not is_noncode(i.title, getattr(i, "body", "") or "")]
