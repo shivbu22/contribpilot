@@ -59,6 +59,16 @@ _NONCODE_TITLE_PATTERNS = [
     # "Fix poll vote counting".
     r"^\[poll\]\s",
     r"^(quick|community)?\s*poll\s*[:\-–]",
+    # Contribution-farming tasks (2027-01-01 digest: "Add a one-line
+    # docstring to any Python solution (5 min)" scored 80). The target
+    # is deliberately unspecified ("any ...", "your name") so anyone
+    # can farm a merged PR; there is no scoped change to claim and
+    # dozens of identical PRs compete. Anchored tight so scoped work
+    # still passes: "Add docstring to the Parser class", "Add retry
+    # handling to any failed request".
+    r"\b(?:add|write)\b[^.!?]{0,40}\b(?:docstring|comment)s?\b[^.!?]{0,30}\b(?:to|on) any\b",
+    r"^(?:add|contribute)\s+your\s+(?:name|profile|details|card|quote)(?:\s+(?:card|page))?(?:\s+to\b|\s*$|\s*[:\-–])",
+    r"^(?:add|contribute)\s+(?:your|a)\s+(?:name|profile)\s+to\s+(?:the\s+)?(?:contributors?|list)\b",
 ]
 _TITLE_RX = [re.compile(p, re.I) for p in _NONCODE_TITLE_PATTERNS]
 
@@ -119,7 +129,9 @@ def is_noncode(title: str, body: str = "") -> bool:
     hardware test, a survey, an event, a hiring post, an eval /
     red-team probe filed against an agent repo, an eval-scenario
     fixture (must/must_not authoring), a welcome/announcement
-    meta-issue pointing at other issues, or a poll / quick vote."""
+    meta-issue pointing at other issues, a poll / quick vote, or a
+    contribution-farming task with no scoped target ("add a docstring
+    to any ...", "add your name ...")."""
     if any(rx.search(title) for rx in _TITLE_RX):
         return True
     if _is_scenario_fixture(title, body):
