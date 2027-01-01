@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml"><img src="https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/tests-258%20passing-brightgreen" alt="258 tests passing">
+  <img src="https://img.shields.io/badge/tests-270%20passing-brightgreen" alt="270 tests passing">
   <img src="https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-blue" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License">
 </p>
@@ -28,7 +28,7 @@ Most "good first issue" finders rank by repo stars. That sends you into mega-rep
 
 | Metric | Value |
 |---|---|
-| Automated tests | **258 passing** |
+| Automated tests | **270 passing** |
 | Runtime dependencies | **0** — Python standard library only |
 | CLI tools | 10+ (find, claim, prep, repo-vet, pr-check, triage, streak, changelog, badges, awesome-entry, license-add) |
 | Python | 3.10+ |
@@ -41,7 +41,7 @@ python -m contribpilot find --demo                                   # offline d
 python -m contribpilot find --language python --limit 20 --format markdown
 python -m contribpilot claim https://github.com/owner/repo/issues/123 --note "working this weekend"
 python -m contribpilot claims                                        # your claim tracker
-python -m pytest tests/ -q                                           # 258 tests
+python -m pytest tests/ -q                                           # 270 tests
 ```
 
 No install step, no dependencies — clone and run with any Python 3.10+.
@@ -76,7 +76,7 @@ A **daily-digest GitHub Action** runs the finder on a schedule and commits a dat
 |---|---|
 | Language | Python 3.10+, **standard library only** |
 | Data | GitHub API |
-| Tests | pytest (258) |
+| Tests | pytest (270) |
 | CI / automation | GitHub Actions (CI + daily digest) |
 
 ## Project Structure
@@ -91,12 +91,12 @@ contribpilot/
   prep.py / repo_vet.py / pr_check.py / triage.py
   changelog.py / badges.py / awesome_entry.py / license_add.py
 daily/             Daily-digest outputs
-tests/             pytest suite (258 tests)
+tests/             pytest suite (270 tests)
 ```
 
 ## Status
 
-Working and in daily use: 258 tests passing, CI green, daily digest running. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+Working and in daily use: 270 tests passing, CI green, daily digest running. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
 ## Roadmap
 
@@ -141,3 +141,5 @@ MIT — see [LICENSE](LICENSE).
 - [x] Closed-issue filter — `Issue.state` is now populated from the search API and triage exports; `filter_issues` drops closed issues from the digest pool and triage returns a "No" verdict for them, instead of a resolved/declined issue scoring exactly like an open one (search asks `is:open`, but a triage export or a re-checked stale entry can be closed)
 - [x] Translation-language penalty — `contribpilot.scoring.translation_language` detects a translation issue's target language from its title ("Translate the installation guide into Portuguese", which topped the 2026-12-29 digest at 90); scoring applies −20 when that language is not in `known_languages` (default English/Hindi, `None` disables), so a docs task needing fluency the contributor does not have no longer outranks claimable code work; code titles like "Fix translation cache key" never match
 - [x] Poll / quick-vote filter — `contribpilot.filters.is_noncode` also drops poll issues ("Poll: ...", `[poll] ...`) and quick-vote bodies (at least two of: quick vote, vote on this post, react to this post, cast your vote, no code needed), which topped the 2026-12-30 digest at 90 with a reaction vote needing no code; a single marker still passes, so "no code needed, just update the README" docs tasks and poll-feature code work stay claimable
+- [x] Required-language penalty — `contribpilot.scoring.required_language` extends the translation check to language-content work that never says "translate" ("Add Chinese prompt-injection heuristics, README_ZH.md...", which scored 80 in the 2026-12-31 digest; also "Add support for Korean", localised `README_<code>.md` files); scoring applies −20 when that language is not in `known_languages`, while code work like "Fix Chinese character encoding" or "Add Japanese date formatting" still passes unpenalised
+- [x] Contribution-farming filter — `contribpilot.filters.is_noncode` also drops open-ended farming tasks with no scoped target ("Add a one-line docstring to any Python solution (5 min)", which scored 80 in the 2027-01-01 digest; "Add your name to the contributors list"), where dozens of identical PRs compete; anchored patterns keep scoped work like "Add docstring to the Parser class" and "Add retry handling to any failed request"
