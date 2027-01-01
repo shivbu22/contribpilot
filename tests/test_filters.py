@@ -192,3 +192,26 @@ def test_noncode_poll_does_not_fire_on_code_work():
     assert not is_noncode("Fix poll vote counting on ties")
     assert not is_noncode("Add poll support to the comments API",
                           "Implement POST /polls with vote validation.")
+
+# --- contribution-farming filter (2027-01-01: docstring-to-any scored 80) ---
+
+def test_noncode_docstring_to_any():
+    # Real case: Huerte/algo-solutions#956 in the 2027-01-01 digest.
+    assert is_noncode("Add a one-line docstring to any Python solution (5 min)")
+    assert is_noncode("Write a comment on any function you like")
+
+def test_noncode_add_your_name():
+    assert is_noncode("Add your name to the contributors list")
+    assert is_noncode("Add your profile card")
+
+def test_noncode_farming_does_not_fire_on_scoped_work():
+    assert not is_noncode("Add docstring to the Parser class")
+    assert not is_noncode("Add retry handling to any failed request")
+    assert not is_noncode("Add your name validation to the signup form")
+
+def test_filter_issues_drops_farming_despite_beginner_label():
+    real = Issue(title="Fix parser crash on empty input", url="u1", repo="a/b",
+                 labels=["good first issue"])
+    farm = Issue(title="Add a one-line docstring to any Python solution (5 min)",
+                 url="u2", repo="c/d", labels=["good first issue"])
+    assert filter_issues([real, farm]) == [real]
