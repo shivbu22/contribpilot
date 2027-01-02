@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml"><img src="https://github.com/shivbu22/contribpilot/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/tests-270%20passing-brightgreen" alt="270 tests passing">
+  <img src="https://img.shields.io/badge/tests-277%20passing-brightgreen" alt="277 tests passing">
   <img src="https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-blue" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License">
 </p>
@@ -28,7 +28,7 @@ Most "good first issue" finders rank by repo stars. That sends you into mega-rep
 
 | Metric | Value |
 |---|---|
-| Automated tests | **270 passing** |
+| Automated tests | **277 passing** |
 | Runtime dependencies | **0** — Python standard library only |
 | CLI tools | 10+ (find, claim, prep, repo-vet, pr-check, triage, streak, changelog, badges, awesome-entry, license-add) |
 | Python | 3.10+ |
@@ -41,7 +41,7 @@ python -m contribpilot find --demo                                   # offline d
 python -m contribpilot find --language python --limit 20 --format markdown
 python -m contribpilot claim https://github.com/owner/repo/issues/123 --note "working this weekend"
 python -m contribpilot claims                                        # your claim tracker
-python -m pytest tests/ -q                                           # 270 tests
+python -m pytest tests/ -q                                           # 277 tests
 ```
 
 No install step, no dependencies — clone and run with any Python 3.10+.
@@ -76,7 +76,7 @@ A **daily-digest GitHub Action** runs the finder on a schedule and commits a dat
 |---|---|
 | Language | Python 3.10+, **standard library only** |
 | Data | GitHub API |
-| Tests | pytest (270) |
+| Tests | pytest (277) |
 | CI / automation | GitHub Actions (CI + daily digest) |
 
 ## Project Structure
@@ -91,12 +91,12 @@ contribpilot/
   prep.py / repo_vet.py / pr_check.py / triage.py
   changelog.py / badges.py / awesome_entry.py / license_add.py
 daily/             Daily-digest outputs
-tests/             pytest suite (270 tests)
+tests/             pytest suite (277 tests)
 ```
 
 ## Status
 
-Working and in daily use: 270 tests passing, CI green, daily digest running. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+Working and in daily use: 277 tests passing, CI green, daily digest running. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
 ## Roadmap
 
@@ -143,3 +143,4 @@ MIT — see [LICENSE](LICENSE).
 - [x] Poll / quick-vote filter — `contribpilot.filters.is_noncode` also drops poll issues ("Poll: ...", `[poll] ...`) and quick-vote bodies (at least two of: quick vote, vote on this post, react to this post, cast your vote, no code needed), which topped the 2026-12-30 digest at 90 with a reaction vote needing no code; a single marker still passes, so "no code needed, just update the README" docs tasks and poll-feature code work stay claimable
 - [x] Required-language penalty — `contribpilot.scoring.required_language` extends the translation check to language-content work that never says "translate" ("Add Chinese prompt-injection heuristics, README_ZH.md...", which scored 80 in the 2026-12-31 digest; also "Add support for Korean", localised `README_<code>.md` files); scoring applies −20 when that language is not in `known_languages`, while code work like "Fix Chinese character encoding" or "Add Japanese date formatting" still passes unpenalised
 - [x] Contribution-farming filter — `contribpilot.filters.is_noncode` also drops open-ended farming tasks with no scoped target ("Add a one-line docstring to any Python solution (5 min)", which scored 80 in the 2027-01-01 digest; "Add your name to the contributors list"), where dozens of identical PRs compete; anchored patterns keep scoped work like "Add docstring to the Parser class" and "Add retry handling to any failed request"
+- [x] Domain-expert penalty — `contribpilot.scoring.domain_expert_requirement` detects issues explicitly needing a domain expert ("a person who knows bioinformatics pipelines has read them", which topped the 2027-01-02 digest at 90; "domain expert in tax law", "expertise in X is required", "needs a kubernetes expert"); scoring applies −20 unless the domain is in `known_domains` (`None` disables), while code work like "Fix expert-system rule parser" still passes unpenalised
