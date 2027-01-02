@@ -306,3 +306,80 @@ def test_known_language_and_opt_out_not_penalised():
     pt = _strong(0); pt.title = "Translate README into Portuguese"
     assert score_issue(pt, NOW, known_languages=("english", "portuguese"))[0] == base
     assert score_issue(pt, NOW, known_languages=None)[0] == base
+
+
+# --- required-language penalty (2026-12-31) ---
+from contribpilot.scoring import required_language
+
+def test_required_language_detects_language_content():
+    assert required_language(
+        "[Docs/Corpus] Add Chinese prompt-injection heuristics, "
+        "README_ZH.md, and benign Chinese resume controls") == "chinese"
+    assert required_language("Add Japanese examples to the guide") == "japanese"
+    assert required_language("Add support for Korean") == "korean"
+    assert required_language("Write a Spanish user guide") == "spanish"
+
+def test_required_language_detects_localised_readme():
+    assert required_language("Create README_ZH.md") == "chinese"
+    assert required_language("Add README.pt-BR.md") == "portuguese"
+    assert required_language("Update README.md screenshots") is None
+
+def test_required_language_ignores_code_work():
+    assert required_language("Fix Chinese character encoding bug") is None
+    assert required_language("Add Japanese date formatting") is None
+    assert required_language("Add dark mode toggle") is None
+
+def test_unknown_language_content_penalised():
+    base, _ = score_issue(_strong(0), NOW)
+    issue = _strong(0)
+    issue.title = "Add Chinese prompt-injection heuristics and README_ZH.md"
+    score, reasons = score_issue(issue, NOW)
+    assert score == base - 20
+    assert any("chinese" in r and "-20" in r for r in reasons)
+    hindi = _strong(0); hindi.title = "Add Hindi examples to the guide"
+    assert score_issue(hindi, NOW)[0] == base
+
+
+# --- domain-expert penalty (2027-01-02) ---
+from contribpilot.scoring import domain_expert_requirement
+
+def test_domain_expert_requirement_detects_explicit_need():
+    assert domain_expert_requirement(
+        "`nextflow`: review its 5 test prompts",
+        "they stay out until a person who knows bioinformatics "
+        "pipelines has read them. No code needed."
+    ) == "bioinformatics pipelines"
+    assert domain_expert_requirement(
+        "Review the rules", "We need a domain expert in tax law.") == "tax law"
+    assert domain_expert_requirement(
+        "x", "Expertise in signal processing is required.") == "signal processing"
+    assert domain_expert_requirement(
+        "x", "This needs a kubernetes expert to review.") == "kubernetes"
+
+def test_domain_expert_requirement_ignores_code_work():
+    assert domain_expert_requirement("Fix expert-system rule parser") is None
+    assert domain_expert_requirement("Add domain model validation") is None
+    assert domain_expert_requirement(
+        "Give a clear message when a planet can't be written",
+        "If the output folder can't be made, it ends in a traceback.") is None
+
+def test_domain_expert_issue_penalised():
+    base, _ = score_issue(_strong(0), NOW)
+    issue = _strong(0)
+    issue.body = ("detailed " * 30 +
+                  "until a person who knows bioinformatics pipelines "
+                  "has read them.")
+    score, reasons = score_issue(issue, NOW)
+    assert score == base - 20
+    assert any("bioinformatics pipelines expert" in r and "-20" in r
+               for r in reasons)
+
+def test_known_domain_and_opt_out_not_penalised():
+    base, _ = score_issue(_strong(0), NOW)
+    issue = _strong(0)
+    issue.body = ("detailed " * 30 +
+                  "until a person who knows bioinformatics pipelines "
+                  "has read them.")
+    assert score_issue(issue, NOW,
+                       known_domains=("bioinformatics",))[0] == base
+    assert score_issue(issue, NOW, known_domains=None)[0] == base
