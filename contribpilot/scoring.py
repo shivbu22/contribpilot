@@ -103,11 +103,110 @@ def translation_language(title: str) -> str | None:
             return m.group(1).lower()
     return None
 
+# Language-content work that never says "translate" needs the same
+# fluency (2026-12-31 digest: "[Docs/Corpus] Add Chinese
+# prompt-injection heuristics, README_ZH.md, and benign Chinese resume
+# controls" scored 80 with no penalty). Kept tight: an add/write verb,
+# a named language, and a content noun (heuristics, corpus, docs,
+# examples...) must all appear, or the title names a localised README
+# file (README_ZH.md, README.pt-BR.md). Code work that merely touches
+# a language still passes: "Fix Chinese character encoding",
+# "Add Japanese date formatting".
+_CONTENT_NOUNS = (
+    r"heuristics|corpus|documentation|docs|guide|readme|examples?|"
+    r"dataset|prompts?|controls?|content|phrases?|vocabulary|wordlist|"
+    r"language pack|locale|locali[sz]ation|translation"
+)
+_LANGUAGE_CONTENT_RX = [
+    re.compile(rf"\b(?:add|create|write|provide|expand|improve)\b[^.!?]{{0,40}}"
+               rf"\b({_LANG_ALT})\b[^.!?]{{0,40}}\b(?:{_CONTENT_NOUNS})\b", re.I),
+    re.compile(rf"\b(?:add|create|write|provide)\b[^.!?]{{0,30}}"
+               rf"\b({_LANG_ALT})\s+language\s+support\b", re.I),
+    re.compile(rf"\b(?:add|create|write|provide)\b[^.!?]{{0,30}}"
+               rf"\bsupport\s+for\s+({_LANG_ALT})\b", re.I),
+]
+_README_LANG_CODES = {
+    "ar": "arabic", "bn": "bengali", "de": "german", "es": "spanish",
+    "fa": "persian", "fr": "french", "gu": "gujarati", "hi": "hindi",
+    "id": "indonesian", "it": "italian", "ja": "japanese",
+    "kn": "kannada", "ko": "korean", "ml": "malayalam", "mr": "marathi",
+    "ne": "nepali", "nl": "dutch", "pa": "punjabi", "pl": "polish",
+    "pt": "portuguese", "ru": "russian", "ta": "tamil", "te": "telugu",
+    "th": "thai", "tr": "turkish", "uk": "ukrainian", "ur": "urdu",
+    "vi": "vietnamese", "zh": "chinese",
+}
+_README_RX = re.compile(
+    r"\breadme[._-]([a-z]{2})(?:[-_][a-z]{2,4})?\.(?:md|markdown|rst|txt)\b",
+    re.I)
+
+def required_language(title: str) -> str | None:
+    """Language an issue needs fluency in, from its title, or None.
+
+    Covers translation issues (see translation_language) plus
+    language-content work: "Add Chinese ... heuristics",
+    "Add support for Japanese", "README_ZH.md".
+    """
+    lang = translation_language(title)
+    if lang:
+        return lang
+    for rx in _LANGUAGE_CONTENT_RX:
+        m = rx.search(title or "")
+        if m:
+            return m.group(1).lower()
+    m = _README_RX.search(title or "")
+    if m:
+        return _README_LANG_CODES.get(m.group(1).lower())
+    return None
+
+# Some "good first issues" are only claimable by a domain expert, however
+# clear the scope (2027-01-02 digest top pick at 90: "`nextflow`: review
+# its 5 test prompts" — body: "until a person who knows bioinformatics
+# pipelines has read them. No code needed."). A generalist PR there gets
+# closed or, worse, merged wrong. Detection is body+title and anchored
+# on an explicit expert/knowledge requirement, so ordinary code work
+# ("Fix expert-system rule parser", "Add domain model validation")
+# never matches.
+_DOMAIN_RX = [
+    re.compile(r"\b(?:a\s+)?(?:person|someone|contributor|reviewer|"
+               r"maintainer)\s+who\s+knows\s+"
+               r"([a-z][a-z0-9 /&+\-]{2,50}?)(?=\s+has\b|\s+to\b|[.,;:)])",
+               re.I),
+    re.compile(r"\bdomain\s+expert(?:ise)?\s+(?:in|on)\s+"
+               r"([a-z][a-z0-9 /&+\-]{2,50}?)(?=[.,;:)])", re.I),
+    re.compile(r"\bexpertise\s+in\s+([a-z][a-z0-9 /&+\-]{2,50}?)"
+               r"\s+(?:is\s+)?(?:required|needed|essential)\b", re.I),
+    re.compile(r"\b(?:needs?|requires?|looking\s+for)\s+an?\s+"
+               r"([a-z][a-z0-9 /&+\-]{2,40}?)\s+expert\b", re.I),
+]
+
+def domain_expert_requirement(title: str, body: str = "") -> str | None:
+    """Domain an issue explicitly needs an expert in, or None.
+
+    Covers "a person who knows bioinformatics pipelines has read
+    them", "domain expert in tax law", "expertise in X is required",
+    and "needs a kubernetes expert".
+    """
+    text = f"{title or ''}\n{body or ''}"
+    for rx in _DOMAIN_RX:
+        m = rx.search(text)
+        if m:
+            domain = re.sub(r"\s+", " ", m.group(1)).strip(" -/").lower()
+            # Trim trailing filler the lazy match can keep.
+            domain = re.sub(r"\s+(?:well|deeply|properly)$", "", domain)
+            if len(domain) >= 3:
+                return domain
+    return None
+
+
 def score_issue(issue: Issue, now: datetime | None = None,
-                known_languages=("english", "hindi")) -> tuple[int, list[str]]:
+                known_languages=("english", "hindi"),
+                known_domains=()) -> tuple[int, list[str]]:
     """Score merge probability. ``known_languages`` are the languages
-    the contributor can write docs in; a translation issue targeting
-    any other language takes -20. Pass None to disable that check."""
+    the contributor can write docs in; a translation or
+    language-content issue needing any other language takes -20.
+    Pass None to disable that check. ``known_domains`` are domains the
+    contributor is expert in; an issue explicitly needing a domain
+    expert outside them takes -20. Pass None to disable that check."""
     now = now or datetime.now(timezone.utc)
     score, reasons = 0, []
     if issue.assignees == 0:
@@ -150,11 +249,18 @@ def score_issue(issue: Issue, now: datetime | None = None,
     elif issue.linked_prs >= 2:
         score -= 20; reasons.append(f"{issue.linked_prs} competing PRs (-20)")
     if known_languages is not None:
-        lang = translation_language(issue.title)
+        lang = required_language(issue.title)
         known = {str(x).lower() for x in known_languages}
         if lang and lang not in known:
             score -= 20
-            reasons.append(f"translation into {lang}, not a known language (-20)")
+            reasons.append(f"needs {lang}, not a known language (-20)")
+    if known_domains is not None:
+        domain = domain_expert_requirement(issue.title, issue.body)
+        known = {str(x).lower() for x in known_domains}
+        if domain and not any(k and (k in domain or domain in k)
+                              for k in known):
+            score -= 20
+            reasons.append(f"needs a {domain} expert (-20)")
     return max(0, min(score, 100)), reasons
 
 _STOPWORDS = {"with", "from", "that", "this", "when", "your", "have", "will",
@@ -188,7 +294,7 @@ def find_competing_prs(issue_title: str, pr_titles, issue_number=None,
     return hits
 
 def rank(issues: list[Issue], now: datetime | None = None,
-         known_languages=("english", "hindi")) -> list[tuple[Issue, int, list[str]]]:
+         known_languages=("english", "hindi"), known_domains=()) -> list[tuple[Issue, int, list[str]]]:
     """Rank by score, breaking ties deterministically.
 
     Scores are coarse (multiples of 5-20), so ties are the norm — the
@@ -201,7 +307,7 @@ def rank(issues: list[Issue], now: datetime | None = None,
     regardless of input order.
     """
     now = now or datetime.now(timezone.utc)
-    scored = [(i, *score_issue(i, now, known_languages)) for i in issues]
+    scored = [(i, *score_issue(i, now, known_languages, known_domains)) for i in issues]
 
     def key(item: tuple[Issue, int, list[str]]):
         issue, score, _ = item
